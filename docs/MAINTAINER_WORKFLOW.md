@@ -58,6 +58,8 @@ Optional local clones: `setup-<pkg>` and `<pkg>-package` repos next to your Spac
 
 ### spack-daxzio — date versions (openocd)
 
+Date versions are a stopgap, used only while upstream's last release is a significant number of commits behind. Once an upstream release is at or past a date version's commit, remove that date version and use the release. Date versions sort above semver releases (`2026.x` > `1.2.0`), so a stale one silently wins over a newer release.
+
 1. Resolve commit from upstream tag/date.
 2. Add `version("YYYY.MM.DD", commit="…")` after `master`.
 3. Commit on `main`: `Add YYYY.MM.DD` or `Add a newer tag, YYYY.MM.DD`.
