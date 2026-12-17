@@ -1,0 +1,121 @@
+# Monitor packages for new versions and open PRs with updates.
+# Uses spack checksum --latest --add-to-package to detect and add new versions.
+name: Update packages
+
+on:
+  schedule:
+    # Run weekly on Mondays at 00:00 UTC
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Comma-separated package names to check (empty = all)"
+        required: false
+        default: ""
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout spack-daxzio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Spack
+        uses: spack/setup-spack@v2
+        with:
+          spack_ref: develop
+          packages_repository: daxzio/spack-packages
+          packages_ref: develop
+          buildcache: "false"
+
+      - name: Configure Spack repos
+        run: |
+          . $GITHUB_WORKSPACE/spack/share/spack/setup-env.sh
+          # Clear default repo config and add ours (daxzio first for overrides)
+          spack repo rm builtin 2>/dev/null || true
+          # daxzio/spack-packages uses repos/spack_repo/builtin structure
+          BUILTIN="$GITHUB_WORKSPACE/spack-packages/repos/spack_repo/builtin"
+          [ ! -d "$BUILTIN" ] && BUILTIN="$GITHUB_WORKSPACE/spack-packages"
+          spack repo add $GITHUB_WORKSPACE/spack_repo/daxzio/extras
+          spack repo add $BUILTIN
+          spack repo list
+
+      - name: Discover packages to update
+        id: discover
+        run: |
+          PKG_DIR="$GITHUB_WORKSPACE/spack_repo/daxzio/extras/packages"
+          EXCLUDE="$GITHUB_WORKSPACE/.github/update-packages-exclude"
+          : > /tmp/exclude.txt
+          [ -f "$EXCLUDE" ] && grep -v '^#' "$EXCLUDE" | grep -v '^$' | tr -d ' ' >> /tmp/exclude.txt
+          if [ -n "${{ github.event.inputs.packages }}" ]; then
+            echo "${{ github.event.inputs.packages }}" | tr ',' '\n' | tr -d ' ' | while read pkg; do
+              [ -n "$pkg" ] && echo "$pkg"
+            done > /tmp/packages.txt
+          else
+            for dir in "$PKG_DIR"/*/; do
+              name=$(basename "$dir")
+              pkg=$(echo "$name" | tr '_' '-')
+              ! grep -qxF "$pkg" /tmp/exclude.txt 2>/dev/null && echo "$pkg" >> /tmp/packages.txt
+            done
+          fi
+          echo "packages=$(cat /tmp/packages.txt | tr '\n' ',' | sed 's/,$//')" >> $GITHUB_OUTPUT
+          echo "Packages to check:"
+          cat /tmp/packages.txt
+
+      - name: Run spack checksum
+        id: checksum
+        continue-on-error: true
+        run: |
+          . $GITHUB_WORKSPACE/spack/share/spack/setup-env.sh
+          UPDATED=""
+          for pkg in $(cat /tmp/packages.txt); do
+            echo "Checking $pkg for new versions..."
+            if spack checksum "$pkg" --latest --batch --add-to-package 2>/dev/null; then
+              UPDATED="$UPDATED $pkg"
+            fi
+          done
+          echo "updated=$UPDATED" >> $GITHUB_OUTPUT
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet --exit-code; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "No package updates found."
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "Package updates found:"
+            git diff --stat
+          fi
+
+      - name: Create Pull Request
+        if: steps.changes.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update packages (spack checksum --latest)"
+          committer: GitHub <noreply@github.com>
+          author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+          signoff: false
+          branch: update-packages-${{ github.run_number }}
+          delete-branch: true
+          title: "Update packages with new versions"
+          body: |
+            Automated package version update.
+
+            This PR was created by the update-packages workflow after running
+            `spack checksum --latest --add-to-package` on packages in this repo.
+
+            **Please review the changes before merging.**
+
+            Updated packages:
+            ${{ steps.checksum.outputs.updated }}
+          labels: |
+            dependencies
+            automated
+          draft: false

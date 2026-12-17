@@ -20,6 +20,7 @@ class Sv2v(MakefilePackage):
     maintainers("davekeeshan")
 
     version("master", branch="master")
+    version("0.0.13.1", commit="6662fa5da71f87797598060f17728b284b99a9fc")
     version(
         "0.0.13",
         sha256="4ce7df8c6fa3857da6a2b69343c29e7c627a4283090f2b07221aa9ef956a88c8",
@@ -34,6 +35,11 @@ class Sv2v(MakefilePackage):
 
     def setup_build_environment(self, env):
         env.prepend_path("LIBRARY_PATH", self.spec["gmp"].prefix.lib)
+
+    def setup_build_environment(self, env):
+        # Stack can emit Unicode in diagnostics; avoid Spack's default C locale.
+        env.set("LC_ALL", "C.UTF-8")
+        env.set("LANG", "C.UTF-8")
 
     def build(self, spec, prefix):
         # Equivalent to upstream's `make`, plus gmp search/rpath so the

@@ -1,49 +1,94 @@
-# Copyright 2013-2024 Lawrence Livermore National Security, LLC and other
-# Spack Project Developers. See the top-level COPYRIGHT file for details.
+# Copyright Spack Project Developers. See COPYRIGHT file for details.
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
-from spack.package import *
-
 from spack_repo.builtin.build_systems.cmake import CMakePackage
+
+from spack.package import *
 
 
 class Nextpnr(CMakePackage):
-    """SystemVerilog linter compliant with IEEE1800-2017.
+    """Portable FPGA place-and-route (YosysHQ nextpnr).
 
-    Written in Rust, based on sv-parser.
+    Architecture binaries are selected with variants. Dedicated packages:
+    nextpnr-ice40, nextpnr-gowin (himbaechel + Gowin), nextpnr-xilinx.
     """
 
     homepage = "https://github.com/YosysHQ/nextpnr"
-    #     url = "https://github.com/YosysHQ/nextpnr/archive/refs/tags/nextpnr-0.8.tar.gz"
     git = "https://github.com/YosysHQ/nextpnr.git"
 
     maintainers("davekeeshan")
 
-    license("MIT")
+    license("ISC")
 
-    version("master", branch="master", submodules=True)
+    version("main", branch="main", submodules=True)
+    version(
+        "0.11.1",
+        commit="62e659ed6748e9f60b2a4aa25dd4fe79a9605881",
+        submodules=True,
+    )
+    version(
+        "0.11",
+        commit="c73affb3dcef80576b13919437d466a1115bfb3b",
+        submodules=True,
+    )
+    version(
+        "0.10",
+        commit="84856bd6696e91e11a0974141a09458fb33f42b8",
+        submodules=True,
+    )
+    version(
+        "0.9",
+        commit="9715a1d56580d0652b4a90d58eb4096ba537e3ce",
+        submodules=True,
+    )
     version("0.8.1", commit="b0626280e99d43edf1d2e086bb1459751e81519e", submodules=True)
     version("0.8", commit="0c01cb9e4182506df6cada050afca09f0d7a001f", submodules=True)
-    #     version("0.8", sha256="968ce3f39973e1d855c6bf1606a334d9f9650cff978554b822de0a6c088947bd")
 
-    depends_on(
-        "boost+filesystem+thread+program_options+iostreams", type=("build", "link")
+    variant("ice40", default=True, description="Build nextpnr-ice40 (IceStorm / iCEBreaker)")
+    variant(
+        "himbaechel",
+        default=False,
+        description="Build nextpnr-himbaechel with the Gowin uarch",
     )
-    depends_on("eigen")
-    depends_on("python@3.9:", type=("build", "run"))
+    variant("generic", default=False, description="Build nextpnr-generic")
 
-    depends_on("icestorm")
-    #     depends_on("py-apicula")
+    conflicts("~ice40~himbaechel~generic", msg="Select at least one nextpnr architecture")
 
-    # CMake options
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
+    depends_on("cmake@3.25:", type="build", when="@0.9:")
+    depends_on("cmake@3.13:", type="build", when="@:0.8.1")
+    depends_on("git", type="build")
+    depends_on(
+        "boost+filesystem+thread+program_options+iostreams",
+        type=("build", "link"),
+    )
+    depends_on("eigen", type=("build", "link"))
+    depends_on("python@3.9:", type=("build", "link", "run"))
+    depends_on("icestorm", type=("build", "run"), when="+ice40")
+    depends_on("py-apicula", type=("build", "run"), when="+himbaechel")
+
     def cmake_args(self):
         spec = self.spec
+        arches = []
+        if spec.satisfies("+ice40"):
+            arches.append("ice40")
+        if spec.satisfies("+himbaechel"):
+            arches.append("himbaechel")
+        if spec.satisfies("+generic"):
+            arches.append("generic")
 
-        args = []
-        args.append("-DARCH=generic;ice40;himbaechel")
-        args.append("-DHIMBAECHEL_UARCH=gowin")
-        args.append(f"-DICESTORM_INSTALL_PREFIX={spec['icestorm'].prefix}")
-        args.append(f"-DAPYCULA_INSTALL_PREFIX=/home/gomez/temp/apicula/apycula")
-
+        args = [
+            f"-DARCH={';'.join(arches)}",
+            "-DBUILD_GUI=OFF",
+            "-DBUILD_TESTS=OFF",
+        ]
+        if spec.satisfies("+ice40"):
+            args.append(f"-DICESTORM_INSTALL_PREFIX={spec['icestorm'].prefix}")
+        if spec.satisfies("+himbaechel"):
+            args.append("-DHIMBAECHEL_UARCH=gowin")
+            args.append(f"-DAPYCULA_INSTALL_PREFIX={spec['py-apicula'].prefix}")
+        if not spec.satisfies("@main"):
+            args.append(f"-DCURRENT_GIT_VERSION=nextpnr-{spec.version}")
         return args

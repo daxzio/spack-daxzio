@@ -10,9 +10,11 @@ from spack_repo.builtin.build_systems.cmake import CMakePackage
 from spack.package import *
 
 
-# Representative -1 package per die for common eval-board footprints.
+# Chipdb is per package, not per die. xc7s25.bin from csga324 has no Cmod S7
+# pins (M9/L12/C5 live on csga225). Build both S7-25 footprints.
 DEVICE_PARTS = {
     "xc7s25": "xc7s25csga324-1",
+    "xc7s25csga225": "xc7s25csga225-1",
     "xc7s50": "xc7s50csga324-1",
     "xc7a35t": "xc7a35tcsg324-1",
     "xc7a100t": "xc7a100tcsg324-1",
@@ -55,10 +57,10 @@ class NextpnrXilinx(CMakePackage):
 
     variant(
         "devices",
-        default="xc7s25,xc7s50,xc7a35t,xc7a100t,xc7k325t",
+        default="xc7s25,xc7s25csga225,xc7s50,xc7a35t,xc7a100t,xc7k325t",
         values=tuple(DEVICE_PARTS.keys()),
         multi=True,
-        description="7-series dies to build chip databases for at install time",
+        description="7-series packages to build chip databases for at install time",
     )
 
     depends_on("c", type="build")
@@ -150,6 +152,10 @@ class NextpnrXilinx(CMakePackage):
                     bba_path,
                 )
                 bbasm("-l", bba_path, bin_path)
+                # Also expose the full part name (Cmod S7 makefiles use this).
+                part_bin = join_path(chipdb_dir, f"{part}.bin")
+                if part_bin != bin_path:
+                    install(bin_path, part_bin)
 
     def setup_run_environment(self, env):
         share = join_path(self.prefix, "share", "nextpnr")
@@ -157,3 +163,4 @@ class NextpnrXilinx(CMakePackage):
         env.set("NEXTPNR_XILINX_PYTHON_DIR", join_path(share, "python"))
         env.set("NEXTPNR_XILINX_CHIPDB", join_path(share, "chipdb"))
         env.set("PRJXRAY_DB_DIR", join_path(self.spec["prjxray-db"].prefix, "share", "prjxray-db"))
+        env.prepend_path("PATH", self.spec["prjxray"].prefix.bin)

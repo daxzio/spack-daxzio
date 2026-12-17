@@ -6,9 +6,20 @@
 # arm-gnu-toolchain
 # stack
 # ghc-bootstrap
+nextpnr
+nextpnr-ice40
+nextpnr-gowin
 nextpnr-xilinx
+py-apicula
 prjxray
 prjxray-db
 py-fasm
 py-pyjson5
 fast-double-parser
+icestorm
+xezim
+accellera-uvm
+gtkwave
+verilator4
+eqy
+sby

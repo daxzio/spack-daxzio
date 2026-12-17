@@ -1,0 +1,21 @@
+--- a/src/V3Options.cpp
++++ b/src/V3Options.cpp
+@@ -1049,7 +1049,6 @@ void V3Options::notify() VL_MT_DISABLED {
+     }
+ 
+     if (fourstate()) {
+-        cmdfl->v3warn(FUTURE, "--fourstate is not supported as is under development");
+         if (hierarchical()) {
+             cmdfl->v3warn(E_UNSUPPORTED,
+                           "--fourstate is not supported with hierarchical Verilation");
+--- a/src/V3Options.h
++++ b/src/V3Options.h
+@@ -254,7 +254,7 @@ private:
+     bool m_emitAccessors = false;   // main switch: --emit-accessors
+     bool m_exe = false;             // main switch: --exe
+     bool m_flatten = false;         // main switch: --flatten
+-    bool m_fourstate = false;       // main switch: --fourstate
++    bool m_fourstate = true;        // main switch: --fourstate
+     bool m_fourstateApi = true;     // main switch: -no-fourstate-api
+     bool m_hierarchical = false;    // main switch: --hierarchical
+     bool m_ignc = false;            // main switch: --ignc

@@ -9,9 +9,10 @@ from spack_repo.builtin.build_systems.makefile import MakefilePackage
 
 
 class Icestorm(MakefilePackage):
-    """Project IceStorm aims at documenting the bitstream format of Lattice iCE40
+    """Project IceStorm bitstream tools and chip databases for Lattice iCE40.
 
-    FPGAs and providing simple tools for analyzing and creating bitstream files.
+    Installs icepack / icebox (needed by nextpnr-ice40) and related utilities.
+    iceprog is optional; openFPGALoader covers board programming.
     """
 
     homepage = "https://github.com/YosysHQ/icestorm"
@@ -21,7 +22,26 @@ class Icestorm(MakefilePackage):
 
     license("ISC")
 
-    version("master", branch="master")
+    version("main", branch="main")
+    version("2025.06.03", commit="f31c39cc2eadd0ab7f29f34becba1348ae9f8721")
+
+    variant(
+        "iceprog",
+        default=False,
+        description="Build iceprog (requires libftdi). Default off; use openFPGALoader.",
+    )
+
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
+    depends_on("python@3:", type=("build", "run"))
+    depends_on("pkgconfig", type="build")
+    depends_on("libftdi", when="+iceprog")
+
+    def _iceprog_arg(self):
+        return "ICEPROG=1" if self.spec.satisfies("+iceprog") else "ICEPROG=0"
+
+    def build(self, spec, prefix):
+        make(self._iceprog_arg())
 
     def install(self, spec, prefix):
-        make("install", f"DESTDIR={prefix}", "PREFIX=/")
+        make("install", f"DESTDIR={prefix}", "PREFIX=/", self._iceprog_arg())
