@@ -1,0 +1,12 @@
+---
+description: Workflow for bumping Spack packages maintained by davekeeshan
+alwaysApply: true
+---
+
+# Spack package updates
+
+Read and follow the canonical maintainer workflow:
+
+**[docs/MAINTAINER_WORKFLOW.md](../../docs/MAINTAINER_WORKFLOW.md)** (in this repository).
+
+When editing that doc, keep the copy under `tools/.cursor/rules/` in the davekeeshan Spack workspace in sync if present locally.
