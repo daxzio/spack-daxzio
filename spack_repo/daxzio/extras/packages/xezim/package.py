@@ -68,6 +68,20 @@ class Xezim(CargoPackage):
     depends_on("c", type="build")
     depends_on("git", type="build")
     depends_on("gmake", type="build")
+    # The committed .cargo/config.toml sets CC=clang and points the linker at
+    # .cargo/clang-linker.sh, which exec's the clang driver. Upstream requires
+    # clang on PATH, so ask Spack for one instead of relying on the system.
+    # +lld is required: at @19: the offload/libomptarget defaults conflict with
+    # ~lld, which otherwise backtracks the concretizer to llvm@18.
+    # ~z3 is required: LLVM_ENABLE_Z3_SOLVER puts z3::libz3 into the exported
+    # link interface of LLVMSupport, but the nested runtimes configure
+    # (compiler-rt/libcxx/libunwind/openmp) never calls find_package(Z3), so
+    # LLVMExports.cmake fails with "target z3::libz3 not found".
+    depends_on(
+        "llvm@23.1.7+clang+lld+lldb+polly~z3+utils~python~flang~mlir~cuda"
+        " targets=all compiler-rt=runtime libcxx=runtime libunwind=runtime",
+        type="build",
+    )
     # Pinned snapshot. An unversioned dep would select the main branch.
     depends_on("accellera-uvm@1.0", type=("build", "run"))
 
