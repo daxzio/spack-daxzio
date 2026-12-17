@@ -20,8 +20,16 @@ class Ghdl(AutotoolsPackage):
 
     version("master", branch="master")
 
-    # Pinned by commit: GitHub regenerated the v5.1.1 archive (same tree, new
-    # sha256), which broke the tarball checksum.
+    version(
+        "6.1.0",
+        tag="v6.1.0",
+        commit="4422d603f1deb10841a554525a5732323438b698",
+    )
+    version(
+        "6.0.0",
+        tag="v6.0.0",
+        commit="e589c698c351369ac5bcfe7abe1f1152ac5d4727",
+    )
     version(
         "5.1.1",
         tag="v5.1.1",
@@ -37,12 +45,6 @@ class Ghdl(AutotoolsPackage):
         sha256="c1ed4d2095df80131260a48c55bb53409ce8d4c38bba42618ca040115faf08b9",
         url="https://github.com/ghdl/ghdl/archive/refs/tags/v3.0.0.tar.gz",
     )
-
-    #     version(
-    #         "2025.01.04",
-    #         sha256="f03bb9259551d067b468dba3519d3e9cb33ef680b0eeecdc775a8216aacab481",
-    #         url = "https://github.com/ghdl/ghdl/archive/refs/tags/nightly.tar.gz"
-    #     )
 
     variant("llvm", default=False, description="build with llvm support")
 
