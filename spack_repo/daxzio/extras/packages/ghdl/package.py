@@ -21,9 +21,19 @@ class Ghdl(AutotoolsPackage):
     version("master", branch="master")
 
     version(
+        "6.1.0",
+        tag="v6.1.0",
+        commit="4422d603f1deb10841a554525a5732323438b698",
+    )
+    version(
+        "6.0.0",
+        tag="v6.0.0",
+        commit="e589c698c351369ac5bcfe7abe1f1152ac5d4727",
+    )
+    version(
         "5.1.1",
-        sha256="00cd58ec8f25e2532465aabc8705f43071f20dc1d13e03fd9dc235523186fca9",
-        url="https://github.com/ghdl/ghdl/archive/refs/tags/v5.1.1.tar.gz",
+        tag="v5.1.1",
+        commit="ba3368ed3ff7235650169a5f3c98f391199b411c",
     )
     version(
         "4.1.0",
@@ -35,12 +45,6 @@ class Ghdl(AutotoolsPackage):
         sha256="c1ed4d2095df80131260a48c55bb53409ce8d4c38bba42618ca040115faf08b9",
         url="https://github.com/ghdl/ghdl/archive/refs/tags/v3.0.0.tar.gz",
     )
-
-    #     version(
-    #         "2025.01.04",
-    #         sha256="f03bb9259551d067b468dba3519d3e9cb33ef680b0eeecdc775a8216aacab481",
-    #         url = "https://github.com/ghdl/ghdl/archive/refs/tags/nightly.tar.gz"
-    #     )
 
     variant("llvm", default=False, description="build with llvm support")
 

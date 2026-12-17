@@ -25,11 +25,31 @@ class Sv2v(MakefilePackage):
         sha256="4ce7df8c6fa3857da6a2b69343c29e7c627a4283090f2b07221aa9ef956a88c8",
     )
 
-    depends_on("stack")
+    depends_on("stack", type="build")
+    # The GHC that stack downloads links every executable (including its own
+    # Setup.hs shim) against -lgmp. It invokes gcc directly, bypassing Spack's
+    # compiler wrapper, so the system needs libgmp.so (libgmp-dev) unless we
+    # point it at Spack's gmp explicitly.
+    depends_on("gmp", type=("build", "link"))
+
+    def setup_build_environment(self, env):
+        env.prepend_path("LIBRARY_PATH", self.spec["gmp"].prefix.lib)
 
     def build(self, spec, prefix):
-        # This will call 'make' by default
-        make()
+        # Equivalent to upstream's `make`, plus gmp search/rpath so the
+        # installed binary loads Spack's libgmp rather than the system's.
+        gmp_lib = spec["gmp"].prefix.lib
+        mkdirp("bin")
+        stack = which("stack", required=True)
+        stack(
+            "install",
+            "--install-ghc",
+            "--local-bin-path",
+            "bin",
+            f"--extra-lib-dirs={gmp_lib}",
+            f"--extra-include-dirs={spec['gmp'].prefix.include}",
+            f"--ghc-options=-optl-Wl,-rpath,{gmp_lib}",
+        )
 
     def install(self, spec, prefix):
         # Custom installation if 'make install' isn't supported
