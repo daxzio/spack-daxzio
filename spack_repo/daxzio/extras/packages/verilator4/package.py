@@ -28,6 +28,7 @@ class Verilator4(AutotoolsPackage):
 
     license("LGPL-3.0-only")
 
+    version("2026.09.18", commit="5e132f32db577b3d596b66ce6378ac224ffa38d3")
     version("2026.06.05", commit="dbb8aedaa478389639295e40f16dbc7183d10b48")
 
     depends_on("c", type="build")
@@ -46,7 +47,8 @@ class Verilator4(AutotoolsPackage):
 
     # Turn four-state logic on by default and drop the FUTURE warning that
     # would otherwise abort every run with "--fourstate is not supported".
-    patch("fourstate-default.patch", level=1)
+    patch("fourstate-default.patch", level=1, when="@:2026.06.05")
+    patch("fourstate-default-2026.09.patch", level=1, when="@2026.09.18:")
 
     # We need to fix the CXX and LINK paths, as they point to the spack
     # wrapper scripts which aren't usable without spack
