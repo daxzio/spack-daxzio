@@ -23,7 +23,8 @@ class Icestorm(MakefilePackage):
     license("ISC")
 
     version("main", branch="main")
-    version("2025.06.03", commit="f31c39cc2eadd0ab7f29f34becba1348ae9f8721")
+    version("1.2", tag="v1.2", commit="bf53712e99edcb829fc931f4b517cfc74e9b0834")
+    version("1.1", tag="v1.1", commit="f31c39cc2eadd0ab7f29f34becba1348ae9f8721")
 
     variant(
         "iceprog",
