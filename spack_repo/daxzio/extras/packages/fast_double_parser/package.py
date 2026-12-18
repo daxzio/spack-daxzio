@@ -22,10 +22,7 @@ class FastDoubleParser(Package):
     license("Apache-2.0", "BSL-1.0")
 
     version("master", branch="master")
-    version(
-        "2025.05.27",
-        commit="0f1fe9902d25847c8348e2f93ddc9dbe5521eab6",
-    )
+    version("0.8.1", tag="v0.8.1", commit="0f1fe9902d25847c8348e2f93ddc9dbe5521eab6")
 
     def install(self, spec, prefix):
         root = join_path(prefix, "share", "fast-double-parser")
