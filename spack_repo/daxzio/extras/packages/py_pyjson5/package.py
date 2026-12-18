@@ -2,9 +2,6 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
-import os
-import shutil
-
 from spack_repo.builtin.build_systems.python import PythonPackage
 
 from spack.package import *
@@ -24,48 +21,15 @@ class PyPyjson5(PythonPackage):
 
     license("MPL-2.0")
 
-    version("master", branch="master")
+    # The C++ extension includes third-party/fast_float from a git submodule.
+    version("main", branch="main", submodules=True)
     version(
-        "2024.08.19",
-        commit="1f03f9ebb6632b700e94cd4ce9bb7e6efc5fb139",
+        "2.1.0",
+        tag="v2.1.0",
+        commit="bc9d0d7f4465bdf9a066cbbce08cb16712e554e6",
+        submodules=True,
     )
 
     depends_on("python@3.8:", type=("build", "run"))
-    depends_on("fast-double-parser", type="build")
-    depends_on("py-setuptools", type="build")
-    depends_on("py-cython", type="build")
-
-    def _fast_double_parser_header(self):
-        return join_path(
-            self.stage.source_path,
-            "third-party",
-            "fast_double_parser",
-            "include",
-            "fast_double_parser.h",
-        )
-
-    @run_before("install")
-    def prepare_fast_double_parser(self):
-        """Populate pyjson5's vendored header path before pip builds the extension."""
-        header = self._fast_double_parser_header()
-        if os.path.isfile(header):
-            return
-
-        third_party = join_path(self.stage.source_path, "third-party")
-        mkdirp(third_party)
-        dest = join_path(third_party, "fast_double_parser")
-        if os.path.lexists(dest):
-            if os.path.islink(dest):
-                os.remove(dest)
-            elif os.path.isdir(dest):
-                shutil.rmtree(dest)
-
-        src = join_path(
-            self.spec["fast-double-parser"].prefix, "share", "fast-double-parser"
-        )
-        install_tree(src, dest)
-
-        if not os.path.isfile(header):
-            raise InstallError(
-                "failed to install fast-double-parser headers into py-pyjson5 source tree"
-            )
+    depends_on("py-setuptools@61:", type="build")
+    depends_on("py-cython@3.1:3", type="build")
