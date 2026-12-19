@@ -23,6 +23,11 @@ class Xezim(CargoPackage):
 
     version("main", branch="main")
     version(
+        "0.11.8",
+        tag="0.11.8",
+        commit="535e2ee81fd1dc5cd2fd7abe6e623cc8d768b46e",
+    )
+    version(
         "0.11.7",
         tag="0.11.7",
         commit="76251c0944e711b69c714ae98bee1e0fe636d98d",
